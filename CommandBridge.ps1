@@ -1,4 +1,4 @@
-<#!
+<#
 .SYNOPSIS
     Remote Script Executor GUI - Execute PowerShell commands across multiple remote Windows devices.
 

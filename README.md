@@ -4,15 +4,16 @@
 
 **Remote Script Executor GUI**
 
-Run PowerShell commands on multiple remote Windows devices simultaneously — with pre-flight checks, live status tracking, and full logging.
+Run PowerShell commands on several remote Windows devices at once, with connection checks, live status, and a log of each run.
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![PowerShell](https://img.shields.io/badge/powershell-5.1%2B-blue.svg)
-![Platform](https://img.shields.io/badge/Windows-10%2F11-blue.svg)
-![UI](https://img.shields.io/badge/UI-WPF%20GUI-blue.svg)
-![Version](https://img.shields.io/badge/version-2.0-green.svg)
+[![Mode](https://img.shields.io/badge/Mode-CLI-334155?style=for-the-badge)](#-usage)
+[![PowerShell](https://img.shields.io/badge/PowerShell-5.1%2B-5391FE?style=for-the-badge&logo=powershell&logoColor=white)](https://learn.microsoft.com/en-us/powershell/)
+[![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-0F172A?style=for-the-badge)](#%EF%B8%8F-requirements)
+[![UI](https://img.shields.io/badge/UI-WPF%20Tailwind%20Slate-3B82F6?style=for-the-badge&logo=windows&logoColor=white)](#%EF%B8%8F-usage)
+[![License](https://img.shields.io/badge/License-MIT-F59E0B?style=for-the-badge)](#-license)
+[![Version](https://img.shields.io/badge/Version-2.0-334155?style=for-the-badge)](#-overview)
 
-[Features](#-core-features) • [Usage](#-usage) • [Requirements](#️-requirements) • [Troubleshooting](#-troubleshooting)
+[Overview](#-overview) • [Features](#-core-features) • [Usage](#-usage) • [Requirements](#%EF%B8%8F-requirements) • [Troubleshooting](#-troubleshooting) • [License](#-license)
 
 </div>
 
@@ -20,45 +21,57 @@ Run PowerShell commands on multiple remote Windows devices simultaneously — wi
 
 # 📖 Overview
 
-**CommandBridge** is a modern, high-performance graphical interface for executing PowerShell commands across **multiple remote Windows devices** concurrently. Built with WPF, it includes pre-execution validation (Ping + WinRM), alternate credential support, real-time status tracking, and detailed logging.
+CommandBridge is a WPF window for running PowerShell commands on remote Windows machines. You can check whether targets are reachable before a run, supply alternate credentials, watch each device change state, and keep the command output.
 
 ---
 
 ## 🖼️ Screenshots
 
-![CommandBridge main window — device list, execution command box, and live Message Center](Screenshot.png)
+![CommandBridge main window with the device list, command box, and Message Center](Screenshot.png)
 
-*Main window: target device grid with per-device status, the execution command box, and the color-coded Message Center.*
+*Main window with the target grid, the command box, and the color-coded Message Center.*
 
 ---
 
 # ✨ Core Features
 
 ### 🔹 Core Execution
-* Run any PowerShell script/command on **multiple remote targets** simultaneously
-* Configurable concurrency (1–32 threads)
-* **Pre-execution checks** — Ping test (optional) and WinRM (WSMan) connectivity test (optional)
-* Support for **alternate credentials** (domain or local accounts)
-* Cancellable at any time — graceful stop of pending and running jobs
+* Run a PowerShell command on several targets at the same time
+* Set the number of concurrent jobs, from 1 to 32
+* Optional Ping and WinRM checks before each run
+* Use domain or local credentials other than the signed-in user
+* Stop a run partway through; pending jobs are dropped and running pipelines are interrupted
 
 ### 🔹 Smart UI / UX
-* Rich **WPF interface** with a real-time color-coded **Message Center**
-* Live **device status grid** (Queued → Running → Success / Failed / Cancelled)
-* Progress bar with completed task count
-* **Device list management** — add single targets, paste multiple (commas/newlines/semicolons), or import from CSV (auto-detects Computer/Device/Name/Hostname/Target columns)
-* **Export results** to CSV and save command output per device to text files
+* A WPF window with a live, color-coded Message Center
+* A device grid showing Queued, Running, Success, Failed, or Cancelled for each target
+* A progress bar with the completed task count
+* Add targets one at a time, paste a separated list, or import a CSV. The CSV reader looks for Computer, Device, Name, Hostname, or Target columns
+* Export results to CSV, or save each device's command output to a text file
 
 ### 🔹 Safety & Reliability
-* 2-minute timeout per remote execution — no hanging jobs
-* Automatic restart in **STA mode** (required for WPF)
-* Prevents multiple concurrent runs
-* Cancellation stops new tasks and interrupts running pipelines
-* Smart failure handling — unreachable targets (per your Ping/WSMan settings) are marked **Failed** immediately without attempting execution
+* Each remote command has a 2-minute timeout, so a hung job cannot block the run
+* The script restarts itself in STA mode, which WPF needs
+* Only one run can be active at a time
+* Targets that fail the Ping or WSMan check are marked Failed without a command being sent
 
 ### 🔹 Logging
-* Every step logged to a timestamped file: `C:\ProgramData\CommandBridge\Logs\CommandBridge_YYYYMMDD_HHmmss.log`
-* Optional per-device command output saved to text files
-* Copy full console output to clipboard, or clear the log with one click
+* Each step goes to a timestamped file at `C:\ProgramData\CommandBridge\Logs\CommandBridge_YYYYMMDD_HHmmss.log`
+* Per-device output can be saved to text files
+* You can copy the full console output to the clipboard or clear the Message Center
+
+---
+
+# 📂 Project Structure
+
+```text
+CommandBridge/
+│
+├── CommandBridge.ps1      # WPF application source
+├── CommandBridge.exe      # Packaged executable
+├── Screenshot.png         # Documentation screenshot
+└── README.md
+```
 
 ---
 
@@ -73,7 +86,7 @@ Set-ExecutionPolicy Bypass -Scope Process -Force
 .\CommandBridge.ps1
 ```
 
-The script auto-restarts in STA mode if needed.
+The script restarts in STA mode if it needs to.
 
 **Option 2 — Packaged EXE (self-signed with PSWrap):**
 
@@ -81,16 +94,16 @@ The script auto-restarts in STA mode if needed.
 CommandBridge.exe
 ```
 
-The `.exe` was compiled and self-signed using [PSWrap](https://github.com/mabdulkadr/PSWrap) — no PowerShell console required.
+The EXE was compiled and self-signed with [PSWrap](https://github.com/mabdulkadr/PSWrap), so it runs without a PowerShell console.
 
 ### Typical Workflow
 
-1. **Add target computers** — input box, clipboard paste, or CSV import
-2. **Check/uncheck** the devices to target (all checked by default)
-3. **Write your PowerShell command** in the Execution Command box
-4. **Configure options** — Ping check, WSMan check, alternate credentials, save output per device, max concurrent threads (default 8)
-5. Click **Run Execution** and monitor the live logs and status grid
-6. After completion, use **Export CSV** or **Copy Output**
+1. Add target computers by typing them, pasting a list, or importing a CSV
+2. Check or uncheck the devices you want to target. All are checked by default
+3. Type the command into the Execution Command box
+4. Set the options: Ping check, WSMan check, alternate credentials, per-device output, and thread count (8 by default)
+5. Click **Run Execution** and watch the log and status grid
+6. When the run finishes, use **Export CSV** or **Copy Output**
 
 ### Example Command
 
@@ -98,7 +111,7 @@ The `.exe` was compiled and self-signed using [PSWrap](https://github.com/mabdul
 Get-Process | Sort-Object -Property CPU -Descending | Select-Object -First 5
 ```
 
-Returns the top 5 processes by CPU usage from each remote machine.
+This returns the five processes using the most CPU on each remote machine.
 
 ---
 
@@ -108,12 +121,12 @@ Returns the top 5 processes by CPU usage from each remote machine.
 |-------------|---------|
 | **Operating System** | Windows 10 / 11 |
 | **PowerShell** | Windows PowerShell 5.1 |
-| **Network** | Access to target devices (WinRM ports) |
-| **Permissions** | The executing user (or alternate credentials) needs **WinRM remoting** rights on targets — `Enable-PSRemoting -Force` on targets if needed |
+| **Network** | Access to the WinRM ports on the target devices |
+| **Permissions** | The signed-in user or alternate credentials need WinRM rights on the targets. Run `Enable-PSRemoting -Force` on a target if needed |
 
 ### Data & Logs
 
-Automatically created on first run:
+Created on the first run:
 
 ```text
 C:\ProgramData\CommandBridge\
@@ -129,27 +142,27 @@ C:\ProgramData\CommandBridge\
 
 | Symptom | Likely Cause | Fix |
 |---------|--------------|-----|
-| Script doesn't launch | PowerShell not in STA mode | The script auto-restarts in STA; if it fails, run `powershell -STA` manually |
-| Cannot connect to target | WinRM not enabled on target | Run `Enable-PSRemoting -Force` on the target |
-| "Access denied" on remote | Insufficient WinRM/admin permissions | Use alternate credentials or check domain permissions |
-| Ping check fails | Target unreachable or ICMP blocked | Verify connectivity, or disable the Ping check |
-| Jobs timeout | Target too slow or hung | Check target health; the 2-minute timeout is intentional |
+| Script doesn't launch | PowerShell not in STA mode | The script restarts in STA itself; if that fails, run `powershell -STA` manually |
+| Cannot connect to target | WinRM not enabled on the target | Run `Enable-PSRemoting -Force` on the target |
+| "Access denied" on remote | Insufficient WinRM or admin permissions | Use alternate credentials or check domain rights |
+| Ping check fails | Target unreachable or ICMP blocked | Check connectivity, or turn off the Ping check |
+| Jobs timeout | Target too slow or hung | Check the target. The 2-minute limit is deliberate |
 
 ---
 
 # 🛡 Operational Notes
 
-* **Authorization** — only execute commands on machines you are authorized to administer; remote execution without consent may violate policy or law
-* **Least privilege** — use alternate credentials with the minimum rights needed on targets, not domain-admin by default
-* **WinRM hardening** — keep remoting enabled only where required and restricted by firewall profile/domain
-* **Test in staging** — validate commands against a pilot device before fleet-wide runs; a bad command runs everywhere at once
-* **Audit trail** — logs and per-device outputs under `C:\ProgramData\CommandBridge\` are your execution evidence; retain them per your org's policy
+* Only run commands on machines you are allowed to administer. Remote execution without consent can break policy or law
+* Use alternate credentials with the least access the task needs. Domain admin should not be the default
+* Leave WinRM enabled only where you need it, and restrict it with firewall rules
+* Try a command on one pilot device first. A bad command reaches every target at once
+* Logs and per-device output under `C:\ProgramData\CommandBridge\` are your record of what ran. Keep them according to your organization's policy
 
 ---
 
 ## 👤 Author
 
-**Mohammad Abdulkader Omar**  
+**Mohammad Abdelkader Omar**  
 GitHub: [@mabdulkadr](https://github.com/mabdulkadr)  
 Website: [momar.tech](https://momar.tech)  
 
@@ -169,7 +182,6 @@ production. The authors assume no liability for any damage or data loss
 resulting from their use.
 
 ---
-
 <div align="center">
 
 ⭐ **If this tool saves you time, star the repo — it helps others find it.**

@@ -1,4 +1,7 @@
 <#
+.TITLE
+    CommandBridge
+
 .SYNOPSIS
     Remote Script Executor GUI - Execute PowerShell commands across multiple remote Windows devices.
 
@@ -14,21 +17,40 @@
     - Supports importing target devices via CSV.
     - Logs and outputs are saved to C:\ProgramData\CommandBridge\Logs\
 
+.TAGS
+    Remote,WinRM,GUI,WPF,PowerShell
+
+.PLATFORM
+    Windows
+
+.PERMISSIONS
+    Requires Administrator privileges or appropriate WinRM permissions on target devices.
+
+.AUTHOR
+    Mohammad Abdelkader Omar
+
+.VERSION
+    2.0
+
+.CHANGELOG
+    2.0 - Rebuilt UI with enhanced styling, and optimized concurrency.
+    1.5 - Added custom branding and hyperlink support.
+    1.0 - Initial release.
+
+.LASTUPDATE
+    2026-05-18
+
 .EXAMPLE
     .\CommandBridge.ps1
     Launches the GUI for interactive remote command execution.
 
 .NOTES
-    Author      : Mohammad Abdelkader Omar
     Website     : https://momar.tech
     LinkedIn    : https://www.linkedin.com/in/mabdulkadr/
     Date        : 2026-05-18
-    Version     : 2.0
-    Changelog   :
-                 2.0 - Rebuilt UI with enhanced styling, and optimized concurrency.
-                 1.5 - Added custom branding and hyperlink support.
-                 1.0 - Initial release.
 #>
+
+#Requires -Version 5.1
 
 # Ensure script runs in STA mode required for WPF
 if ([System.Threading.Thread]::CurrentThread.GetApartmentState() -ne 'STA') {

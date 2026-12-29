@@ -134,6 +134,8 @@ Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md). Report iss
 GitHub: [@mabdulkadr](https://github.com/mabdulkadr)
 Website: [momar.tech](https://momar.tech)
 
+Tool page: [CommandBridge on momar.tech](https://www.momar.tech/p/command-bridge-tool.html)
+
 ## 📄 License
 
 This project is licensed under the [MIT License](LICENSE).
